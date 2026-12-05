@@ -157,10 +157,10 @@ class Discriminator(nn.Module):
             images: input images of shape (batch_size, image_channels, image_size, image_size)
 
         Returns:
-            probabilities: probabilities of images being real, shape (batch_size, 1)
+            probs: probabilities of images being real, shape (batch_size, 1)
         """
-        probabilities = self.ffn(images)
-        return probabilities
+        probs = self.ffn(images)
+        return probs
 
 
 ##############################################################################
@@ -247,14 +247,14 @@ def train_gan(
             optimizer_discriminator.zero_grad()
 
             # Calculate discriminator loss with real images
-            real_probabilities = model.discriminator(images)
-            real_loss = criterion(real_probabilities, real_labels)
+            real_probs = model.discriminator(images)
+            real_loss = criterion(real_probs, real_labels)
 
             # Calculate discriminator loss with generated images
             noises = torch.randn(images.size(0), latent_size).to(device)
             gen_images = model.generator(noises)
-            gen_probabilities = model.discriminator(gen_images.detach())
-            gen_loss = criterion(gen_probabilities, fake_labels)
+            gen_probs = model.discriminator(gen_images.detach())
+            gen_loss = criterion(gen_probs, fake_labels)
 
             # Total discriminator loss
             discriminator_loss = (real_loss + gen_loss) / 2
@@ -269,8 +269,8 @@ def train_gan(
             # Calculate generator loss with generated images
             noises = torch.randn(images.size(0), latent_size).to(device)
             gen_images = model.generator(noises)
-            gen_probabilities = model.discriminator(gen_images)
-            generator_loss = criterion(gen_probabilities, real_labels)
+            gen_probs = model.discriminator(gen_images)
+            generator_loss = criterion(gen_probs, real_labels)
 
             # Backward pass and optimization
             generator_loss.backward()
