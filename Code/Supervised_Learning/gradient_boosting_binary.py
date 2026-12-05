@@ -16,7 +16,7 @@ DEFAULT_NUM_LEARNERS = 100
 # Default shrinkage coefficient of each learner (0 < shrinkage <= 1)
 DEFAULT_SHRINKAGE = 0.1
 # Default maximum depth of the regression tree
-DEFAULT_MAX_TREE_DEPTH = 2
+DEFAULT_MAX_TREE_DEPTH = 3
 # Default minimum number of instances required to split a node
 DEFAULT_MIN_SAMPLE_SPLIT = 5
 # Default convergence threshold for training loss change between consecutive rounds
