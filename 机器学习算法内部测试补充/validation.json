@@ -1,0 +1,50 @@
+{
+  "repository": "https://github.com/hangli-hl/Machine-Learning-Book",
+  "commit": "2eb970fd7e617afd0edc64ac15f103105c0c6be5",
+  "review_date": "2026-12-06",
+  "scope": [
+    "logistic_loss_gradient",
+    "gan_bce_saturation"
+  ],
+  "environment": {
+    "os": "macOS 26.6",
+    "architecture": "arm64",
+    "device": "CPU",
+    "python": "3.12.16",
+    "dependencies": {
+      "numpy": "2.3.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "matplotlib": "3.11.2",
+      "torch": "2.15.0",
+      "torchvision": "0.29.2",
+      "pytest": "9.2.0"
+    }
+  },
+  "results": {
+    "original": {
+      "total": 24,
+      "failed": 14,
+      "passed": 10
+    },
+    "fixed": {
+      "total": 24,
+      "failed": 0,
+      "passed": 24
+    }
+  },
+  "changed_source_files": [
+    "Code/Deep_Learning/gan_cnn.py",
+    "Code/Deep_Learning/gan_ffn.py",
+    "Code/Supervised_Learning/binomial_logistic_regression.py",
+    "Code/Supervised_Learning/feedforward_network_binary.py",
+    "Code/Supervised_Learning/feedforward_network_multiclass.py",
+    "Code/Supervised_Learning/gradient_boosting_binary.py",
+    "Code/Supervised_Learning/gradient_boosting_multiclass.py",
+    "Code/Supervised_Learning/multinomial_logistic_regression.py",
+    "Code/Supervised_Learning/utility_functions.py"
+  ],
+  "patch_apply_check": "passed",
+  "full_training_evaluation": false,
+  "cuda_mps_tested": false
+}

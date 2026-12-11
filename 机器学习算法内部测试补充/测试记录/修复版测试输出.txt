@@ -1,0 +1,36 @@
+gan_ffn, z=-2, y=1: loss=2.12692809, dL/dz=-0.440398544, expected=(2.12692801, -0.440398539)
+.gan_cnn, z=-2, y=1: loss=2.12692809, dL/dz=-0.440398544, expected=(2.12692801, -0.440398539)
+.gan_ffn, z=2, y=0: loss=2.12692809, dL/dz=0.440398514, expected=(2.12692801, 0.440398539)
+.gan_cnn, z=2, y=0: loss=2.12692809, dL/dz=0.440398514, expected=(2.12692801, 0.440398539)
+.gan_ffn, z=-50, y=1: loss=50, dL/dz=-0.5, expected=(50, -0.5)
+.gan_cnn, z=-50, y=1: loss=50, dL/dz=-0.5, expected=(50, -0.5)
+.gan_ffn, z=20, y=0: loss=20, dL/dz=0.5, expected=(20, 0.499999999)
+.gan_cnn, z=20, y=0: loss=20, dL/dz=0.5, expected=(20, 0.499999999)
+.gan_ffn, generator gradient: norm ratio=1, relative error=0
+.gan_cnn, generator gradient: norm ratio=1, relative error=0
+.Train a GAN with FFN for MNIST image generation
+Using device: cpu
+Using MNIST dataset
+Training set: 4 samples, 1x28x28 images
+Training with Adam, number of epochs = 1, learning rate = 0.0002, batch size = 2, latent size = 8
+Epoch [1/1], Batch [2/2], Discriminator Loss: 0.7062, Generator Loss: 0.6755
+Generated images saved to ./plot
+gan_ffn, CLI: 2 generator steps, 2 discriminator steps; generated (36, 1, 28, 28)
+.Train a GAN with CNN for MNIST image generation
+Using device: cpu
+Using MNIST dataset
+Training set: 4 samples, 1x28x28 images
+Training with Adam, number of epochs = 1, learning rate = 0.0002, batch size = 2, latent size = 8
+Epoch [1/1], Batch [2/2], Discriminator Loss: 0.6119, Generator Loss: 1.6525
+Generated images saved to ./plot
+gan_cnn, CLI: 2 generator steps, 2 discriminator steps; generated (36, 1, 28, 28)
+.binary, weight=0.3: loss=0.854355244, analytic=[5.74442517e-01 5.55111512e-17], numeric=[0.57444252 0.        ]
+.binary, weight=50.0: loss=50.000000000, analytic=[ 1. -0.], numeric=[1. 0.]
+.multiclass, weight=0.3: loss=1.037487950, analytic=[ 6.45656306e-01 -6.45656306e-01 -5.55111512e-17 -5.55111512e-17], numeric=[ 0.64565631 -0.64565631  0.          0.        ]
+.multiclass, weight=50.0: loss=100.000000000, analytic=[ 1. -1. -0. -0.], numeric=[ 1. -1.  0.  0.]
+.binary: GD logged=55.555555556, reference=55.555555556
+.multiclass: GD logged=111.111111111, reference=111.111111111
+...Epoch [1/1], Loss: 184.9610
+.Epoch [1/1], Loss: 26401.2649
+...
+24 passed in 3.00s

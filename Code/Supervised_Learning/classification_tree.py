@@ -102,13 +102,16 @@ class ClassificationTree:
     @staticmethod
     def _check_labels(labels):
         """
-        Check that labels are in {0, 1} and that both classes are present.
+        A nonempty subset of {0, 1} is valid. A pure sample gives a single leaf.
 
         Args:
-            labels: training labels, shape (num_instances,)
+        labels: training labels, shape (num_instances,)
         """
-        if set(np.unique(labels)) != {0, 1}:
-            raise ValueError("Labels must be in {0, 1} and contain both classes")
+
+        classes = set(np.unique(labels))
+
+        if not classes or not classes.issubset({0, 1}):
+            raise ValueError("Training labels must be nonempty and in {0, 1}") 
 
     @staticmethod
     def _compute_candidate_thresholds(feature_values):

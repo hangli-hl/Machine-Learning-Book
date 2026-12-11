@@ -108,33 +108,36 @@ class KernelSVM:
         labels_col = labels.reshape(-1, 1)
         return labels_col * kernel_matrix * labels_col.T
 
-    def _compute_bias(self, instances, labels, alphas):
+    def _compute_bias(self, qp_matrix, labels, alphas, alpha_tol):
         """
         Compute the bias b using margin support vectors (where 0 < α < C).
 
         For each margin support vector x_i, the KKT conditions give:
             b = y_i - Σ α_j·y_j·K(x_j, x_i)
         The final bias is averaged over all margin support vectors.
-        Falls back to 0 if no margin support vectors are found.
+        If all multipliers are at a bound, use the midpoint of the interval
+        that minimizes the hinge loss for these weights.
 
         Args:
-            instances: training instances of shape (num_instances, num_features)
+            qp_matrix: the dual matrix Q_ij = y_i y_j K(x_i, x_j)
             labels: training labels of shape (num_instances,)
             alphas: Lagrange multipliers of shape (num_instances,)
+            alpha_tol: tolerance for identifying the bounds 0 and C
 
         Returns:
             bias: bias term, a float
         """
-        margin_mask = (alphas > SV_EPS) & (alphas < self.C - SV_EPS)
-        if not np.any(margin_mask):
-            print("Warning: no margin support vectors; bias falls back to 0")
-            return 0.0
+        # Each breakpoint is y_i minus the decision score before adding b.
+        breakpoints = labels * (1.0 - qp_matrix @ alphas)
+        margin_mask = (alphas > alpha_tol) & (alphas < self.C - alpha_tol)
+        if np.any(margin_mask):
+            return float(np.mean(breakpoints[margin_mask]))
 
-        # Σ α_j·y_j·K(x_j, x_i) for every margin support vector x_i
-        kernel_values = self._kernel_function(instances[margin_mask], instances)
-        scores = kernel_values @ (alphas * labels)
-
-        return float(np.mean(labels[margin_mask] - scores))
+        # As b increases, the summed hinge loss starts with slope -n_positive.
+        # Each breakpoint increases the slope by one, giving the optimal interval.
+        num_positive = np.count_nonzero(labels == 1)
+        bounds = np.sort(breakpoints)[num_positive - 1 : num_positive + 1]
+        return float(np.mean(bounds))
 
     def _kernel_function(self, x1, x2):
         """
@@ -236,15 +239,15 @@ class KernelSVM:
             print(f"Warning: optimization did not converge - {result.message}")
 
         # Identify support vectors (where α > threshold)
-        support_mask = alphas > SV_EPS
+        alpha_tol = min(SV_EPS, self.C * SV_EPS)
+        support_mask = alphas > alpha_tol
 
         self.alphas = alphas[support_mask]
         self.support_vectors = instances[support_mask]
         self.support_vector_labels = labels[support_mask]
         self.support_vector_indices = np.where(support_mask)[0]
 
-        # Compute bias b using margin support vectors
-        self.bias = self._compute_bias(instances, labels, alphas)
+        self.bias = self._compute_bias(qp_matrix, labels, alphas, alpha_tol)
 
     # ------------------------------------------------------------------
     # Prediction
