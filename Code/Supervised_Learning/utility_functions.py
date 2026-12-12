@@ -5,13 +5,6 @@
 
 import numpy as np
 
-# Prevents log(0)
-LOG_EPS = 1e-12
-# Prevents division by zero
-DIV_EPS = 1e-8
-# Prevents overflow in exp()
-EXP_CLIP = 100.0
-
 
 ##############################################################################
 #                           EVALUATION MEASURES
@@ -61,7 +54,10 @@ def sigmoid(z):
     """
     Compute the sigmoid (logistic) function.
 
-    Sigmoid function: σ(z) = 1 / (1 + e^(-z))
+    Sigmoid function: σ(z) = 1 / (1 + e^(-z))   if z >= 0
+                        = e^z / (1 + e^z)   if z < 0
+
+    Use the max-shift trick for numerical stability.
 
     Args:
         z: input value(s), shape (num_instances,) or float
@@ -69,14 +65,14 @@ def sigmoid(z):
     Returns:
         sigmoid output(s) in [0, 1], same shape as input
     """
-    # Clip input to prevent overflow
-    z_clipped = np.clip(z, -EXP_CLIP, EXP_CLIP)
-    return 1.0 / (1.0 + np.exp(-z_clipped))
+    z = np.asarray(z, dtype=float)
+    e = np.exp(-np.abs(z))
+    return np.where(z >= 0, 1.0 / (1.0 + e), e / (1.0 + e))
 
 
 def sigmoid_derivative(a):
     """
-    Calculate the derivative of the sigmoid function given its output.
+    Compute the derivative of the sigmoid function given its output.
 
     Given a = σ(z), the derivative is: σ'(z) = a * (1 - a)
 
@@ -125,8 +121,7 @@ def softmax(z):
     """
     Compute the softmax function.
 
-    Convert a vector of real values into a probability distribution:
-        softmax(z_i) = exp(z_i) / Σ_j exp(z_j)
+    Softmax function: softmax(z_i) = exp(z_i) / Σ_j exp(z_j)
 
     Use the max-shift trick for numerical stability
 
@@ -164,46 +159,41 @@ def hinge_loss(z):
     return np.maximum(0.0, 1.0 - z)
 
 
-def logistic_loss(labels, probs):
+def logistic_loss_from_logits(labels, logits):
     """
-    Calculate average logistic loss (binary cross-entropy loss).
+    Compute logistic loss using class labels and logits, without clipping probabilities.
 
     Logistic loss: L = -(1/N) Σ [y_i·log(p_i) + (1-y_i)·log(1-p_i)]
 
     Args:
         labels: true labels of shape (num_instances,), labels in {0, 1}
-        probs: predicted probabilities of shape (num_instances,), values in (0, 1)
+        logits: predicted logits of shape (num_instances,), values in (-∞, ∞)
 
     Returns:
         loss: average logistic loss, a float
     """
-    # Clip probabilities to avoid numerical instability from log(0)
-    probs_clipped = np.clip(probs, LOG_EPS, 1 - LOG_EPS)
+    signed_logits = np.where(np.asarray(labels) == 1, -logits, logits)
 
-    # Calculate average logistic loss
-    return -np.mean(
-        labels * np.log(probs_clipped) + (1 - labels) * np.log(1 - probs_clipped)
-    )
+    return float(np.mean(np.logaddexp(0.0, signed_logits)))
 
 
-def cross_entropy_loss(labels, probs):
+def cross_entropy_loss_from_logits(labels, logits):
     """
-    Calculate cross-entropy loss using class labels.
+    Compute cross-entropy loss using class labels and logits, without clipping probabilities.
 
     Cross-entropy: L = -(1/N) Σ log(p_i[y_i])
 
     Args:
         labels: class labels, shape (num_instances,), values are int in [0, num_classes-1]
-        probs: predicted probabilities, shape (num_instances, num_classes)
+        logits: predicted logits, shape (num_instances, num_classes)
 
     Returns:
         loss: cross-entropy loss, a float
     """
-    # Clip probabilities to avoid numerical instability from log(0)
-    probs_clipped = np.clip(probs, LOG_EPS, 1 - LOG_EPS)
+    shifted = logits - np.max(logits, axis=1, keepdims=True)
+    log_normalizer = np.log(np.exp(shifted).sum(axis=1))
 
-    # Calculate average cross-entropy using advanced indexing
-    return -np.mean(np.log(probs_clipped[np.arange(len(labels)), labels]))
+    return float(np.mean(log_normalizer - shifted[np.arange(len(labels)), labels]))
 
 
 ##############################################################################

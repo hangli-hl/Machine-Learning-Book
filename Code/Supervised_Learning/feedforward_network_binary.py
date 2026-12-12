@@ -170,7 +170,8 @@ class FeedforwardBinary:
 
             # Calculate and store average logistic loss on full training set
             self.forward(instances)
-            loss = uf.logistic_loss(labels, self.output_probs)
+            logits = self.hidden_acts @ self.output_weights + self.output_biases
+            loss = uf.logistic_loss_from_logits(labels, logits)
             self.loss_log.append(loss)
 
             # Print progress

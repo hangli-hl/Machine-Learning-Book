@@ -136,7 +136,7 @@ class GradientBoostingMulticlass:
         Returns:
             loss: cross-entropy loss, a float
         """
-        return uf.cross_entropy_loss(labels, uf.softmax(logits))
+        return uf.cross_entropy_loss_from_logits(labels, logits)
 
     def _train_learner(self, instances, residuals):
         """

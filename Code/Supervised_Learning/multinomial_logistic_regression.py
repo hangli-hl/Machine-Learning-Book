@@ -186,8 +186,10 @@ class MultinomialLogisticRegression:
         biases = parameters[weight_size:]
 
         # Forward pass, then loss and gradient
-        probs = self._compute_probs(instances, weights, biases)
-        loss = uf.cross_entropy_loss(labels, probs)
+        logits = self._compute_logits(instances, weights, biases)
+        probs = uf.softmax(logits)
+        loss = uf.cross_entropy_loss_from_logits(labels, logits)
+
         grad_weights, grad_biases = self._compute_gradients(
             instances, labels_onehot, probs
         )
@@ -236,8 +238,9 @@ class MultinomialLogisticRegression:
             self.backward(instances, labels_onehot, probs)
 
             # Forward pass with updated parameters; log the new loss
-            probs = self.forward(instances)
-            self.loss_log.append(uf.cross_entropy_loss(labels, probs))
+            logits = self._compute_logits(instances, self.weights, self.biases)
+            probs = uf.softmax(logits)
+            self.loss_log.append(uf.cross_entropy_loss_from_logits(labels, logits))
 
             # Stop if this update barely changed the loss
             if self.convergence_threshold is not None and len(self.loss_log) >= 2:
@@ -394,7 +397,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--num-iterations",
         type=int,
-        default=DEFAULT_NUM_ITERATIONS_GD,
+        default=None,
         help="Number of training iterations (default: 10000 for GD, 100 for BFGS)",
     )
     parser.add_argument(

@@ -127,7 +127,7 @@ class GradientBoostingBinary:
         Returns:
             loss: logistic loss, a float
         """
-        return uf.logistic_loss(labels, uf.sigmoid(logits))
+        return uf.logistic_loss_from_logits(labels, logits)
 
     def _train_learner(self, instances, residuals):
         """

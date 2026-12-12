@@ -195,7 +195,8 @@ class FeedforwardMulticlass:
 
             # Calculate and store average cross-entropy loss on full training set
             self.forward(instances)
-            loss = uf.cross_entropy_loss(labels, self.output_probs)
+            logits = self.hidden2_acts @ self.output_weights + self.output_biases
+            loss = uf.cross_entropy_loss_from_logits(labels, logits)
             self.loss_log.append(loss)
 
             # Print progress

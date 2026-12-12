@@ -178,8 +178,9 @@ class BinomialLogisticRegression:
         bias = parameters[-1]
 
         # Forward pass, then loss and gradient
-        probs = self._compute_probs(instances, weights, bias)
-        loss = uf.logistic_loss(labels, probs)
+        logits = self._compute_logits(instances, weights, bias)
+        probs = uf.sigmoid(logits)
+        loss = uf.logistic_loss_from_logits(labels, logits)
         grad_weights, grad_bias = self._compute_gradients(instances, labels, probs)
 
         # Pack gradient in the same layout as the parameters
@@ -225,8 +226,9 @@ class BinomialLogisticRegression:
             self.backward(instances, labels, probs)
 
             # Forward pass with updated parameters; log the new loss
-            probs = self.forward(instances)
-            self.loss_log.append(uf.logistic_loss(labels, probs))
+            logits = self._compute_logits(instances, self.weights, self.bias)
+            probs = uf.sigmoid(logits)
+            self.loss_log.append(uf.logistic_loss_from_logits(labels, logits))
 
             # Stop if this update barely changed the loss
             if self.convergence_threshold is not None and len(self.loss_log) >= 2:
@@ -372,7 +374,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--num-iterations",
         type=int,
-        default=DEFAULT_NUM_ITERATIONS_GD,
+        default=None,
         help="Number of training iterations (default: 10000 for GD, 100 for BFGS)",
     )
     parser.add_argument(
