@@ -109,7 +109,7 @@ class Discriminator(nn.Module):
     - Hidden layer 1: 1024 nodes with LeakyReLU activation and Dropout(0.3)
     - Hidden layer 2: 512 nodes with LeakyReLU activation and Dropout(0.3)
     - Hidden layer 3: 256 nodes with LeakyReLU activation and Dropout(0.3)
-    - Output layer: 1 node with Sigmoid activation
+    - Output layer: 1 node returning a raw logit
 
     Input: (batch_size, image_channels=1, image_size=28, image_size=28)
     After Flatten: (batch_size, 784)
@@ -146,7 +146,6 @@ class Discriminator(nn.Module):
             nn.LeakyReLU(0.2),
             nn.Dropout(0.3),
             nn.Linear(256, 1),
-            nn.Sigmoid(),
         )
 
     def forward(self, images):
@@ -157,10 +156,10 @@ class Discriminator(nn.Module):
             images: input images of shape (batch_size, image_channels, image_size, image_size)
 
         Returns:
-            probs: probabilities of images being real, shape (batch_size, 1)
+            logits: unnormalized scores for images being real, shape (batch_size, 1)
         """
-        probs = self.ffn(images)
-        return probs
+        logits = self.ffn(images)
+        return logits
 
 
 ##############################################################################
@@ -219,7 +218,7 @@ def train_gan(
         training_loader: DataLoader for training data
         fixed_noises: latent noise vectors, shape (NUM_GEN_IMAGES, latent_size)
         num_epochs: number of training epochs, a positive integer
-        criterion: loss function (nn.BCELoss)
+        criterion: loss function (nn.BCEWithLogitsLoss; expects raw logits)
         optimizer_generator: optimizer for generator (Adam)
         optimizer_discriminator: optimizer for discriminator (Adam)
         device: device to run computations on (CPU or GPU)
@@ -247,14 +246,14 @@ def train_gan(
             optimizer_discriminator.zero_grad()
 
             # Calculate discriminator loss with real images
-            real_probs = model.discriminator(images)
-            real_loss = criterion(real_probs, real_labels)
+            real_logits = model.discriminator(images)
+            real_loss = criterion(real_logits, real_labels)
 
             # Calculate discriminator loss with generated images
             noises = torch.randn(images.size(0), latent_size).to(device)
             gen_images = model.generator(noises)
-            gen_probs = model.discriminator(gen_images.detach())
-            gen_loss = criterion(gen_probs, fake_labels)
+            gen_logits = model.discriminator(gen_images.detach())
+            gen_loss = criterion(gen_logits, fake_labels)
 
             # Total discriminator loss
             discriminator_loss = (real_loss + gen_loss) / 2
@@ -269,8 +268,8 @@ def train_gan(
             # Calculate generator loss with generated images
             noises = torch.randn(images.size(0), latent_size).to(device)
             gen_images = model.generator(noises)
-            gen_probs = model.discriminator(gen_images)
-            generator_loss = criterion(gen_probs, real_labels)
+            gen_logits = model.discriminator(gen_images)
+            generator_loss = criterion(gen_logits, real_labels)
 
             # Backward pass and optimization
             generator_loss.backward()
@@ -399,7 +398,7 @@ if __name__ == "__main__":
     model = GAN(image_channels, image_size, latent_size).to(device)
 
     # Define loss function and optimizers
-    criterion = nn.BCELoss()
+    criterion = nn.BCEWithLogitsLoss()
     optimizer_generator = optim.Adam(
         model.generator.parameters(), lr=learning_rate, betas=(0.5, 0.999)
     )
