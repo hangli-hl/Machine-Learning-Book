@@ -606,15 +606,15 @@ if __name__ == "__main__":
     # Number of trajectories to compute
     num_trajs = min(50, num_samples)
 
-    # Plot the conditional path (no model) from data to noise
-    print("Plotting conditional path (no model) from data to noise")
+    # Plot the conditional path (no model) from noise to data
+    print("Plotting conditional path (no model) from noise to data")
     conditional_path_trajs = compute_path_trajs(flow_matching, data, num_trajs)
     pf.plot_1d_trajs(
         conditional_path_trajs,
-        title=f"{MODEL_NAME} Conditional Path: From Data to Noise",
+        title=f"{MODEL_NAME} Conditional Path: From Noise to Data",
         file_name=pf.default_file_name(MODEL_NAME, "traj_path"),
         color="green",
-        xlabel="integration step (t: 0 to 1)",
+        xlabel="interpolation step (t: 0 to 1)",
         num_trajs=num_trajs,
     )
 
@@ -630,12 +630,12 @@ if __name__ == "__main__":
         num_trajs=num_trajs,
     )
 
-    # Plot the inverse ODE from data to noise
+    # Plot the inverse ODE from data to noise, shown in forward time
     print("Plotting inverse ODE from data to noise, shown in forward time")
     inverse_ode_trajs = invert_ode_trajs(model, flow_matching, data, num_trajs)
     pf.plot_1d_trajs(
         inverse_ode_trajs,
-        title=f"{MODEL_NAME} Inverse ODE: From Data to Noise",
+        title=f"{MODEL_NAME} Inverse ODE: From Data to Noise (Shown in Forward Time)",
         file_name=pf.default_file_name(MODEL_NAME, "traj_invert"),
         color="blue",
         xlabel="integration step (t: 0 to 1)",
