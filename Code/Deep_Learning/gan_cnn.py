@@ -276,10 +276,10 @@ def train_gan(
             noises = torch.randn(images.size(0), latent_size).to(device)
             gen_images = model.generator(noises)
             gen_logits = model.discriminator(gen_images.detach())
-            gen_loss = criterion(gen_logits, fake_labels)
+            fake_loss = criterion(gen_logits, fake_labels)
 
             # Total discriminator loss
-            discriminator_loss = (real_loss + gen_loss) / 2
+            discriminator_loss = (real_loss + fake_loss) / 2
 
             # Backward pass and optimization
             discriminator_loss.backward()
